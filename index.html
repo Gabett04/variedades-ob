@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Variedades OB - Tienda Online</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛋️</text></svg>">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f5f5; }
+        .header { background: #1a1a2e; color: white; border-bottom: 3px solid #FF6B00; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; padding: 1rem 2rem; max-width: 1200px; margin: 0 auto; flex-wrap: wrap; gap: 10px; }
+        .brand { display: flex; align-items: center; gap: 1rem; }
+        .logo { width: 60px; height: 60px; border-radius: 50%; background: white; padding: 3px; object-fit: contain; }
+        .brand-name { font-size: 1.6rem; font-weight: bold; color: #FF6B00; }
+        .brand-slogan { font-size: 0.8rem; color: #ccc; }
+        .header-icons { display: flex; gap: 15px; align-items: center; }
+        .icon-btn { color: white; text-decoration: none; font-size: 1.5rem; position: relative; }
+        .icon-btn:hover { color: #FF6B00; }
+        .cart-count { position: absolute; top: -8px; right: -8px; background: #FF6B00; color: white; font-size: 0.7rem; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+        .nav { background: #16213e; }
+        .nav-container { max-width: 1200px; margin: 0 auto; display: flex; overflow-x: auto; white-space: nowrap; }
+        .nav-container::-webkit-scrollbar { height: 4px; }
+        .nav-container::-webkit-scrollbar-thumb { background: #FF6B00; border-radius: 4px; }
+        .nav a { color: white; text-decoration: none; padding: 12px 20px; transition: all 0.3s; font-size: 0.9rem; display: inline-block; }
+        .nav a:hover { background: #FF6B00; color: white; }
+        .hero { background: linear-gradient(135deg, #1a1a2e, #FF6B00); color: white; text-align: center; padding: 4rem 2rem; }
+        .hero h2 { font-size: 2.5rem; margin-bottom: 1rem; }
+        .hero p { font-size: 1.2rem; opacity: 0.9; }
+        .hero-btn { display: inline-block; margin-top: 1.5rem; padding: 15px 30px; background: white; color: #FF6B00; text-decoration: none; border-radius: 50px; font-weight: bold; font-size: 1.1rem; transition: all 0.3s; }
+        .hero-btn:hover { background: #FF6B00; color: white; transform: translateY(-3px); }
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem; }
+        .section-title { font-size: 2rem; color: #1a1a2e; margin-bottom: 0.5rem; }
+        .section-subtitle { color: #666; margin-bottom: 2rem; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem; }
+        .product-card { background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.1); cursor: pointer; transition: all 0.3s; position: relative; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .product-badge { position: absolute; top: 10px; left: 10px; z-index: 2; display: flex; flex-direction: column; gap: 5px; }
+        .badge-destacado { background: #FF6B00; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
+        .badge-novedad { background: #3b82f6; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
+        .badge-descuento { background: #10b981; color: white; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; }
+        .product-image { width: 100%; height: 220px; object-fit: contain; background: #f8f9fa; }
+        .product-info { padding: 1.2rem; }
+        .product-category { color: #FF6B00; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; }
+        .product-name { font-weight: bold; color: #1a1a2e; margin: 5px 0; font-size: 1.1rem; }
+        .product-price-old { text-decoration: line-through; color: #999; font-size: 0.85rem; }
+        .product-price { font-size: 1.3rem; font-weight: bold; color: #FF6B00; }
+        .no-products { text-align: center; padding: 3rem; color: #999; grid-column: 1 / -1; }
+        .footer { background: #1a1a2e; color: #ccc; text-align: center; padding: 2rem; margin-top: 3rem; border-top: 3px solid #FF6B00; }
+        .cart-float { position: fixed; bottom: 20px; right: 20px; background: #FF6B00; color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; cursor: pointer; box-shadow: 0 5px 20px rgba(255,107,0,0.4); z-index: 999; }
+        .cart-float:hover { transform: scale(1.1); }
+        .cart-float .count { position: absolute; top: -5px; right: -5px; background: #1a1a2e; width: 25px; height: 25px; border-radius: 50%; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-top">
+            <div class="brand"><img src="" alt="Logo" class="logo" id="headerLogo"><div><div class="brand-name">VARIEDADES OB</div><div class="brand-slogan">Calidad y Variedad</div></div></div>
+            <div class="header-icons"><a href="https://wa.me/573103805016" target="_blank" class="icon-btn">💬</a><span onclick="window.location.href='catalogo.html'" class="icon-btn" style="cursor:pointer;">🛒<span class="cart-count" id="cartCount">0</span></span></div>
+        </div>
+        <nav class="nav"><div class="nav-container" id="navCategorias"><a href="index.html" style="font-weight:bold;">🏠 Inicio</a></div></nav>
+    </header>
+    <section class="hero"><h2>Variedades OB</h2><p>Muebles y artículos para tu hogar</p><a href="catalogo.html" class="hero-btn">Ver Productos</a></section>
+    <main class="container">
+        <section><h2 class="section-title">⭐ Destacados</h2><p class="section-subtitle">Los más recomendados</p><div class="products-grid" id="destacadosGrid"><div class="no-products">Cargando...</div></div></section>
+        <section style="margin-top:3rem;"><h2 class="section-title">🆕 Novedades</h2><p class="section-subtitle">Lo más reciente</p><div class="products-grid" id="novedadesGrid"><div class="no-products">Cargando...</div></div></section>
+        <section style="margin-top:3rem;"><h2 class="section-title">🔥 Ofertas</h2><p class="section-subtitle">Con descuentos especiales</p><div class="products-grid" id="ofertasGrid"><div class="no-products">Cargando...</div></div></section>
+    </main>
+    <footer class="footer"><p>© 2024 Variedades OB</p><p>WhatsApp: +57 3103805016</p></footer>
+    <div class="cart-float" onclick="window.location.href='catalogo.html'">🛒<span class="count" id="cartFloatCount">0</span></div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script>
+        let todosProductos = [], carrito = JSON.parse(sessionStorage.getItem('carritoOB') || '[]');
+        async function cargarTodo() {
+            try {
+                const snapshot = await db.collection('products').orderBy('createdAt', 'desc').get();
+                todosProductos = [];
+                snapshot.forEach(doc => { const d = doc.data(); todosProductos.push({ id: doc.id, name: d.name || '', category: d.category || '', price: d.price || 0, descuento: d.descuento || 0, destacado: d.destacado || false, novedad: d.novedad || false, imageUrl: d.imageUrl || '' }); });
+                cargarCategoriasNav(); mostrarDestacados(); mostrarNovedades(); mostrarOfertas(); actualizarContadorCarrito(); cargarLogo();
+            } catch(e) {}
+        }
+        function cargarCategoriasNav() { const cats = [...new Set(todosProductos.map(p => p.category))]; document.getElementById('navCategorias').innerHTML = '<a href="index.html" style="font-weight:bold;">🏠 Inicio</a>' + cats.sort().map(c => `<a href="catalogo.html?categoria=${encodeURIComponent(c)}">${c}</a>`).join(''); }
+        function mostrarDestacados() { mostrarGrid(document.getElementById('destacadosGrid'), todosProductos.filter(p => p.destacado).slice(0,8), 'No hay destacados'); }
+        function mostrarNovedades() { mostrarGrid(document.getElementById('novedadesGrid'), todosProductos.filter(p => p.novedad).slice(0,8), 'No hay novedades'); }
+        function mostrarOfertas() { mostrarGrid(document.getElementById('ofertasGrid'), todosProductos.filter(p => p.descuento>0).slice(0,8), 'No hay ofertas'); }
+        function mostrarGrid(grid, productos, vacio) {
+            if (productos.length === 0) { grid.innerHTML = `<div class="no-products">${vacio}</div>`; return; }
+            grid.innerHTML = productos.map(p => { const pf = p.descuento>0 ? p.price*(1-p.descuento/100) : p.price; return `<div class="product-card" onclick="window.location.href='catalogo.html?id=${p.id}'">${(p.destacado||p.novedad||p.descuento>0)?`<div class="product-badge">${p.destacado?'<span class="badge-destacado">Destacado</span>':''}${p.novedad?'<span class="badge-novedad">Novedad</span>':''}${p.descuento>0?`<span class="badge-descuento">-${p.descuento}%</span>`:''}</div>`:''}<img class="product-image" src="${p.imageUrl||'https://via.placeholder.com/400x300'}" onerror="this.src='https://via.placeholder.com/400x300'"><div class="product-info"><span class="product-category">${p.category}</span><h3 class="product-name">${p.name}</h3>${p.descuento>0?`<span class="product-price-old">$${parseFloat(p.price).toLocaleString('es-CO')}</span>`:''}<div class="product-price">$${parseFloat(pf).toLocaleString('es-CO')}</div></div></div>`; }).join('');
+        }
+        function actualizarContadorCarrito() { const t = carrito.reduce((s,i) => s+i.cantidad,0); document.getElementById('cartCount').textContent=t; document.getElementById('cartFloatCount').textContent=t; }
+        async function cargarLogo() { try { const d = await db.collection('settings').doc('company').get(); if(d.exists && d.data().logoUrl) document.getElementById('headerLogo').src = d.data().logoUrl; } catch(e) {} }
+        cargarTodo();
+    </script>
+</body>
+</html>

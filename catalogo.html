@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo - Variedades OB</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛍️</text></svg>">
+    <link rel="stylesheet" href="css/catalog.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="brand">
+                <a href="index.html" style="text-decoration:none; display:flex; align-items:center; gap:1rem;">
+                    <img src="" alt="Logo OB" class="logo" id="headerLogo">
+                    <div><div class="brand-name">VARIEDADES OB</div><div class="brand-slogan">Calidad y Variedad</div></div>
+                </a>
+            </div>
+            <div style="display:flex; gap:15px; align-items:center;">
+                <a href="index.html" style="color:white; text-decoration:none;">🏠 Inicio</a>
+                <span onclick="mostrarCarrito()" style="color:white; cursor:pointer; font-size:1.3rem; position:relative;">
+                    🛒<span id="cartCount" style="position:absolute; top:-8px; right:-8px; background:#FF6B00; color:white; font-size:0.7rem; width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center;">0</span>
+                </span>
+            </div>
+        </div>
+    </header>
+    <div class="search-bar"><div class="search-container"><input type="text" id="searchInput" placeholder="🔍 Buscar productos..."><select id="categoryFilter"><option value="">Todas las categorías</option></select><select id="priceFilter"><option value="">Todos los precios</option><option value="0-50000">$0 - $50.000</option><option value="50000-100000">$50.000 - $100.000</option><option value="100000-200000">$100.000 - $200.000</option><option value="200000-500000">$200.000 - $500.000</option><option value="500000-1000000">$500.000 - $1.000.000</option><option value="1000000-999999999">Más de $1.000.000</option></select><select id="discountFilter"><option value="">Sin filtro de descuento</option><option value="con-descuento">Con descuento</option><option value="sin-descuento">Sin descuento</option></select><select id="featuredFilter"><option value="">Todos</option><option value="destacado">Destacados</option><option value="novedad">Novedades</option></select></div></div>
+    <div class="products-container"><div class="products-grid" id="productsGrid"><div class="no-products">Cargando productos...</div></div></div>
+    <div class="modal" id="productModal"><div class="modal-content"><button class="modal-close" onclick="closeModal()">&times;</button><div class="carousel" id="carouselContainer"><div class="carousel-images" id="carouselImages"></div><button class="carousel-btn carousel-prev" onclick="changeSlide(-1)">❮</button><button class="carousel-btn carousel-next" onclick="changeSlide(1)">❯</button><div class="carousel-dots" id="carouselDots"></div></div><div class="modal-body" id="modalBody"></div></div></div>
+    <div id="carritoModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:3000; overflow-y:auto;"><div style="background:white; border-radius:20px; max-width:600px; margin:2rem auto; padding:2rem; position:relative;"><button onclick="document.getElementById('carritoModal').style.display='none'" style="position:absolute; top:1rem; right:1rem; background:rgba(0,0,0,0.6); color:white; border:none; width:40px; height:40px; border-radius:50%; cursor:pointer; font-size:1.5rem;">&times;</button><h2 style="color:#1a1a2e; margin-bottom:1rem;">🛒 Tu Carrito</h2><div id="carritoContent"></div></div></div>
+    <footer class="footer"><p>© 2024 Variedades OB</p><p>WhatsApp: +57 3103805016</p></footer>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/catalog.js"></script>
+</body>
+</html>

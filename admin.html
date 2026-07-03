@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Variedades OB</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚙️</text></svg>">
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+    <div id="loginScreen" class="login-screen">
+        <div class="login-card">
+            <h2>Acceso Restringido</h2>
+            <p style="color:#666; margin-bottom:10px;">Panel Administrativo - Variedades OB</p>
+            <p style="color:#333; font-weight:bold; margin-bottom:15px;">Usuario: variedadesOB</p>
+            <input type="password" id="adminPassword" placeholder="Contrasena" class="login-input">
+            <button class="btn-login" onclick="login()">Ingresar</button>
+            <p id="loginError" style="color:red; margin-top:10px; display:none;">Contrasena incorrecta</p>
+        </div>
+    </div>
+
+    <div id="adminPanel" class="container" style="display:none;">
+        <div class="header">
+            <h1>Panel Admin - Variedades OB</h1>
+            <div style="display:flex; gap:10px; align-items:center;">
+                <a href="index.html" class="btn-catalog">Ver Tienda</a>
+                <a href="precios.html" class="btn-catalog">Lista de Precios</a>
+                <button class="btn-catalog" onclick="logout()" style="background:#dc3545;">Salir</button>
+            </div>
+        </div>
+        
+        <div class="alert alert-success" id="alertSuccess"></div>
+        <div class="alert alert-error" id="alertError"></div>
+        
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab('productos')">Productos</button>
+            <button class="tab-btn" onclick="openTab('agregar')">Agregar</button>
+            <button class="tab-btn" onclick="openTab('pedidos')">Pedidos</button>
+            <button class="tab-btn" onclick="openTab('pagos')">Pagos</button>
+            <button class="tab-btn" onclick="openTab('logo')">Logo</button>
+        </div>
+        
+        <!-- TAB: Productos -->
+        <div class="tab-content active" id="tab-productos">
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+                    <h2>Productos en Catalogo</h2>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <select id="filterCategory" onchange="filterProductsList()" style="padding:10px; border:2px solid #e0e0e0; border-radius:8px; font-size:0.9rem; background:white;"><option value="">Todas las categorias</option></select>
+                        <input type="text" id="searchProducts" placeholder="Buscar producto..." style="width:200px; padding:10px; border:2px solid #e0e0e0; border-radius:8px; font-size:0.9rem;" oninput="filterProductsList()">
+                    </div>
+                </div>
+                <div id="productsList"><p style="color:#999; text-align:center;">Cargando productos...</p></div>
+            </div>
+        </div>
+        
+        <!-- TAB: Agregar -->
+        <div class="tab-content" id="tab-agregar">
+            <div class="card">
+                <h2>Agregar Nuevo Producto</h2>
+                <div class="form-group"><label>Nombre *</label><input type="text" id="productName" placeholder="Ej: Comedor"></div>
+                <div class="form-group"><label>Categoria *</label><input type="text" id="productCategory" placeholder="Ej: Comedores"></div>
+                <div class="form-group"><label>Precio Base *</label><input type="number" id="productPrice" placeholder="450000"></div>
+                <div class="form-group"><label>Descuento (%)</label><input type="number" id="productDescuento" placeholder="0" min="0" max="100" value="0"></div>
+                <div class="form-group" style="display:flex; gap:20px; align-items:center;">
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="productDestacado" style="width:20px; height:20px;"> Destacado</label>
+                    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="productNovedad" style="width:20px; height:20px;"> Novedad</label>
+                </div>
+                <div class="form-group"><label>Descripcion *</label><textarea id="productDescription" rows="3" placeholder="Describe el producto..."></textarea></div>
+                <div class="form-group"><label>Caracteristicas</label><div id="featuresContainer"><div class="feature-row"><input type="text" class="feature-input" placeholder="Ej: Material: Algodon"><button type="button" class="btn btn-red btn-sm" onclick="this.parentElement.remove()">X</button></div></div><button type="button" class="btn btn-green btn-sm" onclick="addFeature()" style="margin-top:8px;">+ Agregar</button></div>
+                
+                <!-- Colores -->
+                <div class="form-group"><label>🎨 Colores</label><div id="variantesContainer"></div><button type="button" class="btn btn-green" onclick="addVarianteColor()" style="margin-top:8px;">+ Agregar Color</button></div>
+                
+                <!-- Opciones independientes -->
+                <div class="card" style="margin-top:15px; padding:15px; background:#f8f9fa;">
+                    <h4 style="margin-bottom:10px;">🏷️ Marcas disponibles</h4>
+                    <div id="opcionesContainer-marca"></div>
+                    <button type="button" class="btn btn-green btn-sm" onclick="addOpcion('marca')">+ Agregar Marca</button>
+                </div>
+                <div class="card" style="margin-top:10px; padding:15px; background:#f8f9fa;">
+                    <h4 style="margin-bottom:10px;">🪵 Materiales disponibles</h4>
+                    <div id="opcionesContainer-material"></div>
+                    <button type="button" class="btn btn-green btn-sm" onclick="addOpcion('material')">+ Agregar Material</button>
+                </div>
+                <div class="card" style="margin-top:10px; padding:15px; background:#f8f9fa;">
+                    <h4 style="margin-bottom:10px;">📏 Alturas/Medidas disponibles</h4>
+                    <div id="opcionesContainer-altura"></div>
+                    <button type="button" class="btn btn-green btn-sm" onclick="addOpcion('altura')">+ Agregar Altura</button>
+                </div>
+                <div class="card" style="margin-top:10px; padding:15px; background:#f8f9fa;">
+                    <h4 style="margin-bottom:10px;">📦 Cantidades disponibles</h4>
+                    <div id="opcionesContainer-cantidad"></div>
+                    <button type="button" class="btn btn-green btn-sm" onclick="addOpcion('cantidad')">+ Agregar Cantidad</button>
+                </div>
+                
+                <button class="btn btn-save" id="saveButton" onclick="saveProduct()" style="margin-top:15px;">Guardar Producto</button>
+            </div>
+        </div>
+        
+        <!-- TAB: Pedidos -->
+        <div class="tab-content" id="tab-pedidos">
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); gap:15px; margin-bottom:20px;">
+                <div class="card" style="text-align:center; padding:20px;"><h3 style="color:#FF6B00; font-size:2rem;" id="dashHoy">0</h3><p>Pedidos Hoy</p></div>
+                <div class="card" style="text-align:center; padding:20px;"><h3 style="color:#10b981; font-size:2rem;" id="dashMes">0</h3><p>Pedidos del Mes</p></div>
+                <div class="card" style="text-align:center; padding:20px;"><h3 style="color:#3b82f6; font-size:2rem;" id="dashTotal">$0</h3><p>Ventas del Mes</p></div>
+                <div class="card" style="text-align:center; padding:20px;"><h3 style="color:#f59e0b; font-size:2rem;" id="dashPendientes">0</h3><p>Pendientes</p></div>
+            </div>
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px;">
+                    <h2>Pedidos Recibidos</h2>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                        <label style="font-weight:600; font-size:0.85rem;">Desde:</label><input type="date" id="fechaDesde" style="width:140px; padding:8px; border:2px solid #e0e0e0; border-radius:8px; font-size:0.85rem;" onchange="filtrarPorFechas()">
+                        <label style="font-weight:600; font-size:0.85rem;">Hasta:</label><input type="date" id="fechaHasta" style="width:140px; padding:8px; border:2px solid #e0e0e0; border-radius:8px; font-size:0.85rem;" onchange="filtrarPorFechas()">
+                        <button class="btn btn-green" onclick="descargarPDF()" style="width:auto;">Descargar PDF</button>
+                    </div>
+                </div>
+                <div id="pedidosList"><p style="color:#999; text-align:center;">Cargando pedidos...</p></div>
+            </div>
+        </div>
+        
+        <!-- TAB: Pagos -->
+        <div class="tab-content" id="tab-pagos">
+            <div class="card"><h2>Configurar Nequi</h2>
+                <div class="form-group"><label>Número Nequi</label><input type="text" id="configNequiNumero" placeholder="573103805016"></div>
+                <div class="form-group"><label>Titular Nequi</label><input type="text" id="configNequiTitular" placeholder="Variedades OB"></div>
+            </div>
+            <div class="card"><h2>Configurar Daviplata</h2>
+                <div class="form-group"><label>Número Daviplata</label><input type="text" id="configDaviplataNumero" placeholder="573103805016"></div>
+                <div class="form-group"><label>Titular Daviplata</label><input type="text" id="configDaviplataTitular" placeholder="Variedades OB"></div>
+            </div>
+            <div class="card"><h2>Cuenta Bancaria Principal</h2>
+                <div class="form-group"><label>Banco</label><select id="configBanco1"><option value="Bancolombia">Bancolombia</option><option value="Davivienda">Davivienda</option><option value="BBVA">BBVA</option><option value="Colpatria">Colpatria</option><option value="Caja Social">Caja Social</option><option value="AV Villas">AV Villas</option><option value="Banco de Bogota">Banco de Bogota</option><option value="Occidente">Banco de Occidente</option><option value="Popular">Banco Popular</option><option value="Itau">Itau</option><option value="Pichincha">Banco Pichincha</option></select></div>
+                <div class="form-group"><label>Número de Cuenta</label><input type="text" id="configCuenta1" placeholder="000-000000-00"></div>
+                <div class="form-group"><label>Tipo de Cuenta</label><select id="configTipoCuenta1"><option value="Ahorros">Ahorros</option><option value="Corriente">Corriente</option></select></div>
+                <div class="form-group"><label>Titular</label><input type="text" id="configTitular1" placeholder="Variedades OB"></div>
+            </div>
+            <div class="card"><h2>Cuenta Bancaria Secundaria (opcional)</h2>
+                <div class="form-group"><label>Banco</label><select id="configBanco2"><option value="">-- No usar --</option><option value="Bancolombia">Bancolombia</option><option value="Davivienda">Davivienda</option><option value="BBVA">BBVA</option></select></div>
+                <div class="form-group"><label>Número de Cuenta</label><input type="text" id="configCuenta2" placeholder="000-000000-00"></div>
+                <div class="form-group"><label>Tipo de Cuenta</label><select id="configTipoCuenta2"><option value="Ahorros">Ahorros</option><option value="Corriente">Corriente</option></select></div>
+                <div class="form-group"><label>Titular</label><input type="text" id="configTitular2"></div>
+            </div>
+            <button class="btn btn-save" onclick="guardarConfigPagos()">Guardar Configuración</button>
+        </div>
+        
+        <!-- TAB: Logo -->
+        <div class="tab-content" id="tab-logo">
+            <div class="card"><h2>Logo de la Empresa</h2><p>Logo actual:</p><img id="currentLogo" class="current-logo" src="" style="display:none;"><br><br><div class="upload-area" onclick="document.getElementById('logoFile').click()"><p>Click para subir logo</p><input type="file" id="logoFile" accept="image/*" style="display:none;" onchange="uploadLogo()"></div><div class="progress-bar" id="logoProgress"><div class="progress-fill"></div></div></div>
+            <div class="card"><h2>Configurar Tienda</h2><div class="form-group"><label>Nombre de la Tienda</label><input type="text" id="configTiendaNombre" placeholder="Variedades OB"></div><div class="form-group"><label>Eslogan</label><input type="text" id="configTiendaEslogan" placeholder="Calidad y Variedad"></div><button class="btn btn-save" onclick="guardarConfigTienda()">Guardar</button></div>
+            <div class="card"><h2>Banner Principal</h2><p>Banner actual:</p><img id="currentBanner" style="width:100%; max-height:200px; object-fit:cover; border-radius:10px; display:none;"><br><br><div class="upload-area" onclick="document.getElementById('bannerFile').click()"><p>Click para subir banner</p><input type="file" id="bannerFile" accept="image/*" style="display:none;" onchange="uploadBanner()"></div><div class="form-group" style="margin-top:15px;"><label>Texto del Banner</label><input type="text" id="configBannerTexto" placeholder="Muebles y artículos para tu hogar"></div><div class="form-group"><label>Texto del Botón</label><input type="text" id="configBannerBoton" placeholder="Ver Productos"></div><button class="btn btn-save" onclick="guardarBanner()">Guardar Banner</button></div>
+            <div class="card"><h2>Colores de la Tienda</h2><div class="form-group"><label>Color Principal</label><input type="color" id="configColorPrincipal" value="#FF6B00"></div><div class="form-group"><label>Color Secundario</label><input type="color" id="configColorSecundario" value="#1a1a2e"></div><button class="btn btn-save" onclick="guardarColores()">Guardar Colores</button></div>
+            <div class="card"><h2>Configurar WhatsApp</h2><div class="form-group"><label>Número WhatsApp</label><input type="text" id="configWhatsApp" placeholder="573103805016"></div><button class="btn btn-save" onclick="guardarWhatsApp()">Guardar</button><p style="margin-top:10px;">Actual: <strong id="currentWhatsApp">Cargando...</strong></p></div>
+        </div>
+        
+        <!-- Modal Editar Producto -->
+        <div id="editModal" class="modal-edit" style="display:none;">
+            <div class="modal-edit-content">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;"><h2>Editar Producto</h2><button class="btn btn-red btn-sm" onclick="closeEditModal()">Cerrar</button></div>
+                <input type="hidden" id="editProductId">
+                <div class="form-group"><label>Nombre *</label><input type="text" id="editProductName"></div>
+                <div class="form-group"><label>Categoria *</label><input type="text" id="editProductCategory"></div>
+                <div class="form-group"><label>Precio Base *</label><input type="number" id="editProductPrice"></div>
+                <div class="form-group"><label>Descuento (%)</label><input type="number" id="editProductDescuento" min="0" max="100" value="0"></div>
+                <div class="form-group" style="display:flex; gap:20px; align-items:center;"><label style="display:flex; align-items:center; gap:8px;"><input type="checkbox" id="editProductDestacado" style="width:20px; height:20px;"> Destacado</label><label style="display:flex; align-items:center; gap:8px;"><input type="checkbox" id="editProductNovedad" style="width:20px; height:20px;"> Novedad</label></div>
+                <div class="form-group"><label>Descripcion *</label><textarea id="editProductDescription" rows="3"></textarea></div>
+                <div class="form-group"><label>Caracteristicas</label><div id="editFeaturesContainer"></div><button type="button" class="btn btn-green btn-sm" onclick="addEditFeature()" style="margin-top:8px;">+ Agregar</button></div>
+                
+                <!-- Colores existentes -->
+                <div class="form-group"><label>🎨 Colores</label><div id="editColoresTallasContainer"></div></div>
+                <div class="form-group"><label>Agregar Nuevo Color</label><div id="editNuevoColorContainer"></div><button type="button" class="btn btn-green btn-sm" onclick="addNuevoColorEdit()" style="margin-top:8px;">+ Agregar Color</button></div>
+                
+                <!-- Opciones independientes -->
+                <div style="margin-top:10px; padding:10px; background:#f8f9fa; border-radius:10px;"><h4>🏷️ Marcas</h4><div id="editOpcionesContainer-marca"></div><button type="button" class="btn btn-green btn-sm" onclick="addEditOpcion('marca')">+ Agregar Marca</button></div>
+                <div style="margin-top:10px; padding:10px; background:#f8f9fa; border-radius:10px;"><h4>🪵 Materiales</h4><div id="editOpcionesContainer-material"></div><button type="button" class="btn btn-green btn-sm" onclick="addEditOpcion('material')">+ Agregar Material</button></div>
+                <div style="margin-top:10px; padding:10px; background:#f8f9fa; border-radius:10px;"><h4>📏 Alturas</h4><div id="editOpcionesContainer-altura"></div><button type="button" class="btn btn-green btn-sm" onclick="addEditOpcion('altura')">+ Agregar Altura</button></div>
+                <div style="margin-top:10px; padding:10px; background:#f8f9fa; border-radius:10px;"><h4>📦 Cantidades</h4><div id="editOpcionesContainer-cantidad"></div><button type="button" class="btn btn-green btn-sm" onclick="addEditOpcion('cantidad')">+ Agregar Cantidad</button></div>
+                
+                <button class="btn btn-save" onclick="updateProduct()" style="margin-top:15px;">Actualizar Producto</button>
+            </div>
+        </div>
+        
+        <!-- Modal Editar Pedido -->
+        <div id="editPedidoModal" class="modal-edit" style="display:none;">
+            <div class="modal-edit-content">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;"><h2>Editar Pedido</h2><button class="btn btn-red btn-sm" onclick="closeEditPedidoModal()">Cerrar</button></div>
+                <input type="hidden" id="editPedidoId">
+                <div class="form-group"><label>Producto</label><input type="text" id="editPedidoProducto"></div>
+                <div class="form-group"><label>Color</label><input type="text" id="editPedidoColor"></div>
+                <div class="form-group"><label>Variante</label><input type="text" id="editPedidoTalla"></div>
+                <div class="form-group"><label>Cantidad</label><input type="number" id="editPedidoCantidad" min="1"></div>
+                <div class="form-group"><label>Valor Unitario</label><input type="number" id="editPedidoPrecio"></div>
+                <div class="form-group"><label>Total</label><input type="number" id="editPedidoTotal"></div>
+                <div class="form-group"><label>Metodo de Pago</label><select id="editPedidoMetodo"><option value="Nequi">Nequi</option><option value="Daviplata">Daviplata</option><option value="Bancolombia">Bancolombia</option></select></div>
+                <div class="form-group"><label>Estado</label><select id="editPedidoEstado"><option value="pendiente">Pendiente</option><option value="confirmado">Confirmado</option><option value="cancelado">Cancelado</option></select></div>
+                <hr><h3>Datos del Cliente</h3>
+                <div class="form-group"><label>Nombre</label><input type="text" id="editPedidoClienteNombre"></div>
+                <div class="form-group"><label>Telefono</label><input type="text" id="editPedidoClienteTelefono"></div>
+                <div class="form-group"><label>Direccion</label><input type="text" id="editPedidoClienteDireccion"></div>
+                <div class="form-group"><label>Ciudad</label><input type="text" id="editPedidoClienteCiudad"></div>
+                <div class="form-group"><label>Nota</label><textarea id="editPedidoClienteNota" rows="2"></textarea></div>
+                <button class="btn btn-save" onclick="updatePedido()">Actualizar Pedido</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

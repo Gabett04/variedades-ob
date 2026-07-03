@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Precios - Variedades OB</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f5f5f5; min-height: 100vh; }
+        .login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: linear-gradient(135deg, #1a1a2e, #16213e); }
+        .login-card { background: white; padding: 3rem; border-radius: 20px; text-align: center; box-shadow: 0 20px 40px rgba(0,0,0,0.3); max-width: 400px; width: 90%; }
+        .login-card h2 { color: #1a1a2e; margin-bottom: 10px; }
+        .login-input { width: 100%; padding: 15px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 1.1rem; text-align: center; margin: 15px 0; letter-spacing: 5px; }
+        .login-input:focus { outline: none; border-color: #FF6B00; }
+        .btn-login { width: 100%; padding: 15px; background: #FF6B00; color: white; border: none; border-radius: 10px; font-weight: bold; font-size: 1.1rem; cursor: pointer; }
+        .header { background: #1a1a2e; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #FF6B00; flex-wrap: wrap; gap: 10px; }
+        .header h1 { color: #FF6B00; font-size: 1.5rem; }
+        .header-links { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .header-links a, .header-links button { color: white; text-decoration: none; font-weight: bold; padding: 8px 15px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.9rem; background: none; }
+        .header-links a:hover, .header-links button:hover { background: rgba(255,255,255,0.1); }
+        .container { max-width: 1300px; margin: 2rem auto; padding: 0 1rem; }
+        .filtro { background: white; padding: 20px; border-radius: 15px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+        .filtro label { font-weight: bold; white-space: nowrap; }
+        .filtro select, .filtro input { padding: 10px 15px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 0.95rem; }
+        .filtro select { flex: 1; min-width: 180px; background: white; cursor: pointer; }
+        .filtro input[type="text"] { flex: 1; min-width: 180px; }
+        .filtro select:focus, .filtro input:focus { outline: none; border-color: #FF6B00; }
+        .filtro .descuento-masivo { display: flex; gap: 8px; align-items: center; }
+        .filtro .descuento-masivo input { width: 75px; text-align: center; }
+        .btn-aplicar { background: #1a1a2e; color: white; border: none; padding: 10px 16px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 0.85rem; white-space: nowrap; }
+        .tabla-container { background: white; border-radius: 15px; overflow-x: auto; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+        thead { background: #1a1a2e; color: white; }
+        th { padding: 10px 8px; text-align: left; font-size: 0.75rem; text-transform: uppercase; }
+        td { padding: 6px 8px; border-bottom: 1px solid #eee; vertical-align: middle; font-size: 0.85rem; }
+        .precio-input, .descuento-input { width: 80px; padding: 6px; border: 2px solid #e0e0e0; border-radius: 6px; text-align: center; font-size: 0.8rem; }
+        .precio-input:focus, .descuento-input:focus { outline: none; border-color: #FF6B00; }
+        .btn-guardar { background: #FF6B00; color: white; border: none; padding: 5px 10px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.7rem; white-space: nowrap; }
+        .btn-guardar:hover { background: #CC5500; }
+        .btn-guardar:disabled { background: #999; }
+        .precio-final { font-weight: bold; color: #FF6B00; }
+        .sin-productos { text-align: center; padding: 3rem; color: #999; }
+        .exito { background: #d4edda; color: #155724; padding: 12px 20px; border-radius: 10px; margin-bottom: 15px; display: none; font-weight: bold; }
+        .fila-producto { background: #e8e8e8; }
+        .fila-color { background: #fff8f0; }
+        .fila-opcion { background: #fafafa; }
+        .badge { display: inline-block; padding: 2px 6px; border-radius: 8px; font-size: 0.65rem; font-weight: bold; margin-left: 4px; }
+        .badge-color { background: #FFF0E0; color: #FF6B00; }
+        .badge-marca { background: #e0f0ff; color: #3b82f6; }
+        .badge-material { background: #e0ffe0; color: #10b981; }
+        .badge-altura { background: #fef3c7; color: #d97706; }
+        .badge-ancho { background: #fce7f3; color: #db2777; }
+        .badge-cantidad { background: #e0e7ff; color: #4f46e5; }
+    </style>
+</head>
+<body>
+    <div id="loginScreen" class="login-screen">
+        <div class="login-card"><h2>🔐 Acceso Restringido</h2><p style="color:#666;">Lista de Precios</p><input type="password" id="passwordInput" placeholder="Contraseña" class="login-input"><button class="btn-login" onclick="login()">Ingresar</button><p id="loginError" style="color:red;display:none;">Contraseña incorrecta</p></div>
+    </div>
+
+    <div id="mainContent" style="display:none;">
+        <header class="header"><h1>💰 Lista de Precios - Variedades OB</h1><div class="header-links"><a href="admin.html">⚙️ Admin</a><a href="index.html">🏠 Tienda</a><button onclick="logout()" style="background:#dc3545;">🚪 Salir</button></div></header>
+        <div class="container">
+            <div class="exito" id="mensajeExito"></div>
+            <div class="filtro">
+                <label>📂 Categoría:</label>
+                <select id="categoriaSelect" onchange="cargarProductos()"><option value="">-- Elegir --</option></select>
+                <input type="text" id="buscarNombre" placeholder="🔍 Buscar..." oninput="filtrarPorNombre()">
+                <div class="descuento-masivo">
+                    <input type="number" id="descuentoMasivo" placeholder="Desc.%" min="0" max="100">
+                    <button class="btn-aplicar" onclick="aplicarDescuentoMasivo()">Aplicar a Todos</button>
+                </div>
+            </div>
+            <div class="tabla-container">
+                <table>
+                    <thead><tr><th>Producto / Color / Opción</th><th>Tipo</th><th>Precio</th><th>Desc.%</th><th>Precio Final</th><th></th></tr></thead>
+                    <tbody id="tablaBody"><tr><td colspan="6" class="sin-productos">Selecciona una categoría</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-config.js"></script>
+    <script>
+        const PASSWORD = "admin26";
+        if (sessionStorage.getItem('preciosAuth') === 'true') { document.getElementById('loginScreen').style.display='none'; document.getElementById('mainContent').style.display='block'; cargarCategorias(); }
+        function login() { if(document.getElementById('passwordInput').value===PASSWORD){ sessionStorage.setItem('preciosAuth','true'); document.getElementById('loginScreen').style.display='none'; document.getElementById('mainContent').style.display='block'; cargarCategorias(); } else { document.getElementById('loginError').style.display='block'; } }
+        function logout() { sessionStorage.removeItem('preciosAuth'); location.reload(); }
+        document.addEventListener('keydown',function(e){ if(e.key==='Enter'&&document.getElementById('loginScreen').style.display!=='none') login(); });
+
+        async function cargarCategorias() {
+            const snapshot = await db.collection('products').get();
+            const cats = new Set(); snapshot.forEach(d => { if(d.data().category) cats.add(d.data().category); });
+            document.getElementById('categoriaSelect').innerHTML = '<option value="">-- Elegir --</option>' + [...cats].sort().map(c => `<option>${c}</option>`).join('');
+        }
+
+        function filtrarPorNombre() { const b = document.getElementById('buscarNombre').value.toLowerCase(); document.querySelectorAll('#tablaBody tr').forEach(f => { f.style.display = f.textContent.toLowerCase().includes(b) ? '' : 'none'; }); }
+
+        async function cargarProductos() {
+            const cat = document.getElementById('categoriaSelect').value;
+            const tbody = document.getElementById('tablaBody');
+            if (!cat) { tbody.innerHTML = '<tr><td colspan="6" class="sin-productos">Selecciona una categoría</td></tr>'; return; }
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;">Cargando...</td></tr>';
+            const snap = await db.collection('products').where('category','==',cat).get();
+            const prods = []; snap.forEach(d => { prods.push({ id:d.id, ...d.data() }); });
+            prods.sort((a,b) => a.name.localeCompare(b.name));
+            if (prods.length === 0) { tbody.innerHTML = '<tr><td colspan="6" class="sin-productos">No hay productos</td></tr>'; return; }
+            tbody.innerHTML = '';
+
+            prods.forEach(p => {
+                const pfGeneral = (p.descuento||0) > 0 ? (p.price||0) * (1 - (p.descuento||0)/100) : (p.price||0);
+                tbody.innerHTML += `<tr class="fila-producto">
+                    <td colspan="2"><strong>📦 ${p.name}</strong> <span class="badge" style="background:#FF6B00;color:white;">Precio Base</span></td>
+                    <td><input type="number" class="precio-input" id="precio-${p.id}" value="${p.price||0}" onchange="actPrevBase('${p.id}')"></td>
+                    <td><input type="number" class="descuento-input" id="desc-${p.id}" value="${p.descuento||0}" min="0" max="100" onchange="actPrevBase('${p.id}')" title="Descuento general"></td>
+                    <td><span class="precio-final" id="final-${p.id}">$${parseFloat(pfGeneral).toLocaleString('es-CO')}</span></td>
+                    <td><button class="btn-guardar" id="btn-${p.id}" onclick="guardarBase('${p.id}')">Guardar</button></td>
+                </tr>`;
+
+                if (p.colores && p.colores.length > 0) {
+                    p.colores.forEach((color, ci) => {
+                        tbody.innerHTML += `<tr class="fila-color"><td colspan="6" style="padding-left:25px;">🎨 <strong>Color: ${color.nombre||'Sin nombre'}</strong> <span class="badge badge-color">${color.imagenes?color.imagenes.length:0} fotos</span></td></tr>`;
+                        const tipos = [
+                            { key:'marcas', emoji:'🏷️', label:'Marca', badge:'badge-marca' },
+                            { key:'materiales', emoji:'🪵', label:'Material', badge:'badge-material' },
+                            { key:'alturas', emoji:'📏', label:'Altura', badge:'badge-altura' },
+                            { key:'anchos', emoji:'↔️', label:'Ancho', badge:'badge-ancho' },
+                            { key:'cantidades', emoji:'📦', label:'Cantidad', badge:'badge-cantidad' }
+                        ];
+                        tipos.forEach(t => {
+                            const ops = color.opciones ? (color.opciones[t.key] || []) : [];
+                            ops.forEach((op, oi) => {
+                                const pf = (op.descuento||0) > 0 ? (op.precio||p.price) * (1 - (op.descuento||0)/100) : (op.precio||p.price);
+                                tbody.innerHTML += `<tr class="fila-opcion">
+                                    <td style="padding-left:45px;">${t.emoji} ${op.nombre}</td>
+                                    <td><span class="badge ${t.badge}">${t.label}</span></td>
+                                    <td><input type="number" class="precio-input" id="precio-${p.id}-${ci}-${t.key}-${oi}" value="${op.precio||p.price}" onchange="actPrevOpcion('${p.id}',${ci},'${t.key}',${oi})"></td>
+                                    <td><input type="number" class="descuento-input" id="desc-${p.id}-${ci}-${t.key}-${oi}" value="${op.descuento||0}" min="0" max="100" onchange="actPrevOpcion('${p.id}',${ci},'${t.key}',${oi})" title="Descuento individual"></td>
+                                    <td><span class="precio-final" id="final-${p.id}-${ci}-${t.key}-${oi}">$${parseFloat(pf).toLocaleString('es-CO')}</span></td>
+                                    <td><button class="btn-guardar" id="btn-${p.id}-${ci}-${t.key}-${oi}" onclick="guardarOpcion('${p.id}',${ci},'${t.key}',${oi})">Guardar</button></td>
+                                </tr>`;
+                            });
+                        });
+                    });
+                }
+            });
+        }
+
+        function actPrevBase(id) { const pr=parseFloat(document.getElementById(`precio-${id}`).value)||0, d=parseFloat(document.getElementById(`desc-${id}`).value)||0; document.getElementById(`final-${id}`).textContent='$'+(d>0?pr*(1-d/100):pr).toLocaleString('es-CO'); }
+        function actPrevOpcion(id,ci,tipo,oi) { const pr=parseFloat(document.getElementById(`precio-${id}-${ci}-${tipo}-${oi}`).value)||0, d=parseFloat(document.getElementById(`desc-${id}-${ci}-${tipo}-${oi}`).value)||0; document.getElementById(`final-${id}-${ci}-${tipo}-${oi}`).textContent='$'+(d>0?pr*(1-d/100):pr).toLocaleString('es-CO'); }
+
+        async function guardarBase(id) {
+            const btn = document.getElementById(`btn-${id}`); btn.disabled=true; btn.textContent='...';
+            const pr = parseFloat(document.getElementById(`precio-${id}`).value)||0;
+            const d = parseInt(document.getElementById(`desc-${id}`).value)||0;
+            try { await db.collection('products').doc(id).update({ price:pr, descuento:d }); mostrarExito('✅ Guardado'); } catch(e) { alert('Error'); }
+            finally { btn.disabled=false; btn.textContent='Guardar'; }
+        }
+
+        async function guardarOpcion(id, ci, tipo, oi) {
+            const btn = document.getElementById(`btn-${id}-${ci}-${tipo}-${oi}`); btn.disabled=true; btn.textContent='...';
+            const pr = parseFloat(document.getElementById(`precio-${id}-${ci}-${tipo}-${oi}`).value)||0;
+            const d = parseInt(document.getElementById(`desc-${id}-${ci}-${tipo}-${oi}`).value)||0;
+            try {
+                const doc = await db.collection('products').doc(id).get();
+                const producto = doc.data();
+                if (producto.colores && producto.colores[ci] && producto.colores[ci].opciones) {
+                    if (producto.colores[ci].opciones[tipo] && producto.colores[ci].opciones[tipo][oi]) {
+                        producto.colores[ci].opciones[tipo][oi].precio = pr;
+                        producto.colores[ci].opciones[tipo][oi].descuento = d;
+                        await db.collection('products').doc(id).update({ colores: producto.colores });
+                        mostrarExito('✅ Opción guardada');
+                    }
+                }
+            } catch(e) { alert('Error: '+e.message); }
+            finally { btn.disabled=false; btn.textContent='Guardar'; }
+        }
+
+        async function aplicarDescuentoMasivo() {
+            const d = parseInt(document.getElementById('descuentoMasivo').value), cat = document.getElementById('categoriaSelect').value;
+            if(!cat){ alert('Selecciona una categoría'); return; }
+            if(isNaN(d)||d<0||d>100){ alert('Descuento inválido'); return; }
+            if(!confirm(`¿Aplicar ${d}% de descuento GENERAL a TODOS los productos de "${cat}"?`)) return;
+            const snap = await db.collection('products').where('category','==',cat).get();
+            let n = 0;
+            for (const doc of snap.docs) { await db.collection('products').doc(doc.id).update({ descuento:d }); n++; }
+            mostrarExito(`✅ ${d}% aplicado a ${n} productos`);
+            cargarProductos();
+        }
+
+        function mostrarExito(m) { const e = document.getElementById('mensajeExito'); e.textContent=m; e.style.display='block'; setTimeout(()=>e.style.display='none',3000); }
+    </script>
+</body>
+</html>
